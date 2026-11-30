@@ -18,7 +18,7 @@ public class CervejaDAO {
 
     // CADASTRAR
     public void adicionar(Cerveja cerveja) throws SQLException {
-        String sql = "INSERT INTO cerveja (nome, estilo, teor_alcoolico, ibu, pais_origem, fabricante, caminho_rotulo) "
+        String sql = "INSERT INTO cerveja (nome, estilo, teor_alcoolico, ibu, pais_origem, fabricante, caminho_imagem) "
                    + "VALUES (?, ?, ?, ?, ?, ?, ?)";
 
         try (PreparedStatement stmt = conexao.prepareStatement(sql)) {
@@ -36,7 +36,7 @@ public class CervejaDAO {
     // ATUALIZAR
     public void atualizar(Cerveja cerveja) throws SQLException {
         String sql = "UPDATE cerveja SET nome = ?, estilo = ?, teor_alcoolico = ?, ibu = ?, "
-                   + "pais_origem = ?, fabricante = ?, caminho_rotulo = ? WHERE id = ?";
+                   + "pais_origem = ?, fabricante = ?, caminho_imagem = ? WHERE id = ?";
 
         try (PreparedStatement stmt = conexao.prepareStatement(sql)) {
             stmt.setString(1, cerveja.getNome());
@@ -64,7 +64,7 @@ public class CervejaDAO {
     // LISTAR TODAS AS CERVEJAS
     public List<Cerveja> listarTodas() throws SQLException {
         List<Cerveja> lista = new ArrayList<>();
-        String sql = "SELECT id, nome, estilo, teor_alcoolico, ibu, pais_origem, fabricante, caminho_rotulo "
+        String sql = "SELECT id, nome, estilo, teor_alcoolico, ibu, pais_origem, fabricante, caminho_imagem "
                    + "FROM cerveja ORDER BY nome ASC";
 
         try (PreparedStatement stmt = conexao.prepareStatement(sql);
@@ -78,7 +78,7 @@ public class CervejaDAO {
 
     // BUSCAR POR ID
     public Cerveja buscarPorId(int id) throws SQLException {
-        String sql = "SELECT id, nome, estilo, teor_alcoolico, ibu, pais_origem, fabricante, caminho_rotulo "
+        String sql = "SELECT id, nome, estilo, teor_alcoolico, ibu, pais_origem, fabricante, caminho_imagem "
                    + "FROM cerveja WHERE id = ?";
 
         try (PreparedStatement stmt = conexao.prepareStatement(sql)) {
@@ -102,7 +102,7 @@ public class CervejaDAO {
         cerveja.setIbu(rs.getInt("ibu"));
         cerveja.setPais_origem(rs.getString("pais_origem"));
         cerveja.setFabricante(rs.getString("fabricante"));
-        cerveja.setCaminho_imagem(rs.getString("caminho_rotulo"));
+        cerveja.setCaminho_imagem(rs.getString("caminho_imagem"));
         return cerveja;
     }
 }

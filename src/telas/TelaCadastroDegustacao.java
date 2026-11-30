@@ -196,8 +196,8 @@ public class TelaCadastroDegustacao extends JPanel {
 	private void salvarTudo() {
 		try {
 			// 1. Validação dos campos da Cerveja
-			String nomeCerveja = txtNomeCerveja.getText().trim();
-			String estilo = txtEstilo.getText().trim();
+			String nomeCerveja = txtNomeCerveja.getText().trim().toUpperCase();
+			String estilo = txtEstilo.getText().trim().toUpperCase();
 
 			if (nomeCerveja.isEmpty() || estilo.isEmpty()) {
 				JOptionPane.showMessageDialog(this, "Informe pelo menos o Nome e o Estilo da cerveja.", "Aviso", JOptionPane.WARNING_MESSAGE);
@@ -206,7 +206,7 @@ public class TelaCadastroDegustacao extends JPanel {
 			}
 
 			// 2. Validação dos campos da Degustação
-			String local = txtLocal.getText().trim();
+			String local = txtLocal.getText().trim().toUpperCase();
 			if (local.isEmpty()) {
 				JOptionPane.showMessageDialog(this, "Informe o local da degustação.", "Aviso", JOptionPane.WARNING_MESSAGE);
 				txtLocal.requestFocus();
@@ -225,8 +225,8 @@ public class TelaCadastroDegustacao extends JPanel {
 			Cerveja novaCerveja = new Cerveja();
 			novaCerveja.setNome(nomeCerveja);
 			novaCerveja.setEstilo(estilo);
-			novaCerveja.setFabricante(txtFabricante.getText().trim());
-			novaCerveja.setPais_origem(txtPaisOrigem.getText().trim());
+			novaCerveja.setFabricante(txtFabricante.getText().trim().toUpperCase());
+			novaCerveja.setPais_origem(txtPaisOrigem.getText().trim().toUpperCase());
 			novaCerveja.setTeor_alcoolico(((Number) spnTeorAlcoolico.getValue()).doubleValue());
 			novaCerveja.setIbu(((Number) spnIbu.getValue()).intValue());
 			novaCerveja.setCaminho_imagem(txtCaminhoImagem.getText().trim());

@@ -8,9 +8,14 @@ import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
 import javax.swing.JPanel;
 
+import model.Usuario;
+
 public class TelaPrincipal extends JFrame {
 
 	private static final long serialVersionUID = 1L;
+
+	// TODO: quando existir a tela de login, preencher com o usuário que logou
+	private Usuario usuarioLogado;
 
 	/**
 	 * Launch the application.
@@ -32,6 +37,10 @@ public class TelaPrincipal extends JFrame {
 	 * Create the frame.
 	 */
 	public TelaPrincipal() {
+
+		// Usuário de teste enquanto não há login (use um id que exista na tabela usuario)
+		usuarioLogado = new Usuario();
+		usuarioLogado.setId(1);
 
 		setTitle("Gole a Gole");
 		setSize(700, 450);
@@ -71,8 +80,8 @@ public class TelaPrincipal extends JFrame {
 		mnhistorico.add(itemhistdegustacao);
 
 		// ===== Ações =====
-		itemhistdegustacao.addActionListener(e -> mostrar(new TelaHistorico()));
-		itemCadastrar.addActionListener(e -> mostrar(new TelaCadastroDegustacao(this)));
+		itemhistdegustacao.addActionListener(e -> mostrar(new TelaHistorico(this, usuarioLogado)));
+		itemCadastrar.addActionListener(e -> mostrar(new TelaCadastroDegustacao(this, usuarioLogado)));
 
 		// TODO: quando TelaConsulta e TelaVenda virarem JPanel:
 

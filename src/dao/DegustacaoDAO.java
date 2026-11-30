@@ -71,7 +71,7 @@ public class DegustacaoDAO {
         String sql = "SELECT d.id AS deg_id, d.data_degustacao, d.local_degustacao, d.nota, d.comentarios, "
                    + "u.id AS usu_id, u.nome AS usu_nome, "
                    + "c.id AS cerv_id, c.nome AS cerv_nome, c.estilo, c.teor_alcoolico, c.ibu, "
-                   + "c.pais_origem, c.fabricante, c.caminho_rotulo "
+                   + "c.pais_origem, c.fabricante, c.caminho_imagem "
                    + "FROM degustacao d "
                    + "INNER JOIN usuario u ON d.usuario_id = u.id "
                    + "INNER JOIN cerveja c ON d.cerveja_id = c.id "
@@ -95,7 +95,7 @@ public class DegustacaoDAO {
         String sql = "SELECT d.id AS deg_id, d.data_degustacao, d.local_degustacao, d.nota, d.comentarios, "
                    + "u.id AS usu_id, u.nome AS usu_nome, "
                    + "c.id AS cerv_id, c.nome AS cerv_nome, c.estilo, c.teor_alcoolico, c.ibu, "
-                   + "c.pais_origem, c.fabricante, c.caminho_rotulo "
+                   + "c.pais_origem, c.fabricante, c.caminho_imagem "
                    + "FROM degustacao d "
                    + "INNER JOIN usuario u ON d.usuario_id = u.id "
                    + "INNER JOIN cerveja c ON d.cerveja_id = c.id "
@@ -127,7 +127,7 @@ public class DegustacaoDAO {
         cerveja.setIbu(rs.getInt("ibu"));
         cerveja.setPais_origem(rs.getString("pais_origem"));
         cerveja.setFabricante(rs.getString("fabricante"));
-        cerveja.setCaminho_imagem(rs.getString("caminho_rotulo"));;
+        cerveja.setCaminho_imagem(rs.getString("caminho_imagem"));
 
         Degustacao degustacao = new Degustacao();
         degustacao.setId(rs.getInt("deg_id"));
