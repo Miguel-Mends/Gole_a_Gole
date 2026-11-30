@@ -2,6 +2,7 @@ package telas;
 
 import java.awt.Font;
 import java.io.File;
+import java.sql.SQLException;
 import java.text.ParseException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -22,6 +23,8 @@ import javax.swing.SpinnerNumberModel;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import javax.swing.text.MaskFormatter;
 
+import dao.CervejaDAO;
+import dao.DegustacaoDAO;
 import model.Cerveja;
 import model.Degustacao;
 import model.Usuario;
@@ -49,14 +52,20 @@ public class TelaCadastroDegustacao extends JPanel {
 	// Botões de ação
 	private JButton btnSalvar;
 	private JButton btnLimpar;
+	private JButton btnVoltar;
 
+	private TelaPrincipal principal;
 	private Usuario usuarioLogado;
 
-	public TelaCadastroDegustacao() {
-		this(null);
+	public TelaCadastroDegustacao(TelaPrincipal principal) {
+		this(principal, null);
 	}
 
-	public TelaCadastroDegustacao(Usuario usuarioLogado) {
+	/**
+	 * @wbp.parser.constructor
+	 */
+	public TelaCadastroDegustacao(TelaPrincipal principal, Usuario usuarioLogado) {
+		this.principal = principal;
 		this.usuarioLogado = usuarioLogado;
 		inicializarComponentes();
 	}
@@ -67,7 +76,7 @@ public class TelaCadastroDegustacao extends JPanel {
 		// Título Principal
 		JLabel lblTitulo = new JLabel("Registrar Nova Degustação");
 		lblTitulo.setFont(new Font("SansSerif", Font.BOLD, 18));
-		add(lblTitulo, "align center");
+		add(lblTitulo, "alignx center");
 
 		// ==========================================
 		// SEÇÃO 1: DADOS DA CERVEJA
@@ -102,6 +111,15 @@ public class TelaCadastroDegustacao extends JPanel {
 		spnIbu = new JSpinner(new SpinnerNumberModel(20, 0, 1000, 1));
 		pnlCerveja.add(spnIbu);
 
+		// Linha 4: Imagem
+		pnlCerveja.add(new JLabel("Imagem:"));
+		txtCaminhoImagem = new JTextField();
+		txtCaminhoImagem.setEditable(false);
+		pnlCerveja.add(txtCaminhoImagem, "span 2, growx");
+		JButton btnImagem = new JButton("Escolher...");
+		btnImagem.addActionListener(e -> escolherImagem());
+		pnlCerveja.add(btnImagem);
+
 		add(pnlCerveja, "growx");
 
 		// ==========================================
@@ -116,10 +134,10 @@ public class TelaCadastroDegustacao extends JPanel {
 			MaskFormatter maskData = new MaskFormatter("##/##/####");
 			maskData.setPlaceholderCharacter('_');
 			txtData = new JFormattedTextField(maskData);
-			txtData.setText(LocalDate.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")));
 		} catch (ParseException e) {
-			
+			txtData = new JFormattedTextField();
 		}
+		txtData.setText(LocalDate.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")));
 		pnlDegustacao.add(txtData);
 
 		pnlDegustacao.add(new JLabel("Nota (0 a 10):*"));
@@ -144,18 +162,21 @@ public class TelaCadastroDegustacao extends JPanel {
 		// ==========================================
 		// BOTÕES DE AÇÃO
 		// ==========================================
-		JPanel pnlBotoes = new JPanel(new MigLayout("insets 0", "[grow][grow]"));
+		JPanel pnlBotoes = new JPanel(new MigLayout("insets 0", "[][grow][][]", "[]"));
+		btnVoltar = new JButton("Voltar");
 		btnLimpar = new JButton("Limpar Campos");
 		btnSalvar = new JButton("Salvar Cerveja e Degustação");
 
-		pnlBotoes.add(btnLimpar, "growx");
-		pnlBotoes.add(btnSalvar, "growx");
+		pnlBotoes.add(btnVoltar, "cell 0 0");
+		pnlBotoes.add(btnLimpar, "cell 2 0");
+		pnlBotoes.add(btnSalvar, "cell 3 0");
 		add(pnlBotoes, "growx");
 
 		configurarEventos();
 	}
 
 	private void configurarEventos() {
+		btnVoltar.addActionListener(e -> principal.mostrar(new padrao()));
 		btnLimpar.addActionListener(e -> limparCampos());
 		btnSalvar.addActionListener(e -> salvarTudo());
 	}
@@ -192,6 +213,11 @@ public class TelaCadastroDegustacao extends JPanel {
 				return;
 			}
 
+			if (usuarioLogado == null) {
+				JOptionPane.showMessageDialog(this, "Nenhum usuário logado. Faça login antes de registrar uma degustação.", "Aviso", JOptionPane.WARNING_MESSAGE);
+				return;
+			}
+
 			DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 			LocalDate dataDegustacao = LocalDate.parse(txtData.getText(), formatter);
 
@@ -204,10 +230,6 @@ public class TelaCadastroDegustacao extends JPanel {
 			novaCerveja.setTeor_alcoolico(((Number) spnTeorAlcoolico.getValue()).doubleValue());
 			novaCerveja.setIbu(((Number) spnIbu.getValue()).intValue());
 			novaCerveja.setCaminho_imagem(txtCaminhoImagem.getText().trim());
-
-			// TODO: Salvar a cerveja primeiro no banco para recuperar o ID gerado!
-			// int idCervejaGerado = cervejaDAO.inserir(novaCerveja);
-			// novaCerveja.setId(idCervejaGerado);
 
 			// 4. Montando o objeto Degustação associado à Cerveja criada
 			double nota = ((Number) spnNota.getValue()).doubleValue();
@@ -222,12 +244,16 @@ public class TelaCadastroDegustacao extends JPanel {
 				comentarios
 			);
 
-			// TODO: Salvar a degustação no banco
-			// degustacaoDAO.inserir(novaDegustacao);
+			// 5. Salvando no banco: primeiro a cerveja, depois a degustação
+			new CervejaDAO().adicionar(novaCerveja);
+			new DegustacaoDAO().adicionar(novaDegustacao);
 
-			JOptionPane.showMessageDialog(this, "Cerveja e Degustação cadastradas com sucesso!\n" + novaDegustacao.toString(), "Sucesso", JOptionPane.INFORMATION_MESSAGE);
+			JOptionPane.showMessageDialog(this, "Cerveja e Degustação cadastradas com sucesso!", "Sucesso", JOptionPane.INFORMATION_MESSAGE);
 			limparCampos();
 
+		} catch (SQLException ex) {
+			JOptionPane.showMessageDialog(this, "Erro ao salvar no banco:\n" + ex.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
+			ex.printStackTrace();
 		} catch (DateTimeParseException ex) {
 			JOptionPane.showMessageDialog(this, "Data inválida. Use o formato dd/MM/aaaa.", "Erro", JOptionPane.ERROR_MESSAGE);
 			txtData.requestFocus();
