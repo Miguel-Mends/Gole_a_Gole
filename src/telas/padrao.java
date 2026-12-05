@@ -3,7 +3,7 @@ import javax.swing.JPanel;
 import javax.swing.JLabel;
 import net.miginfocom.swing.MigLayout;
 import java.awt.Font;
-import javax.swing.JTextField;
+
 
 public class padrao extends JPanel {
 
