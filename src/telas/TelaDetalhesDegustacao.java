@@ -25,35 +25,23 @@ import model.Degustacao;
 import model.Usuario;
 import net.miginfocom.swing.MigLayout;
 
-/**
- * Tela (JPanel) que lista as cervejas que o usuário já avaliou.
- * Cada cerveja aparece UMA ÚNICA VEZ, mesmo que tenha várias degustações.
- * Ao clicar duas vezes na cerveja (ou no botão), abre a TelaAvaliacoesCerveja
- * com cada comentário e nota dados para ela.
- */
+// Lista as cervejas que o usuário já avaliou (uma linha por cerveja, com a média das notas).
+// Dois cliques em uma cerveja abrem a TelaAvaliacoesCerveja.
 public class TelaDetalhesDegustacao extends JPanel {
 
 	private static final long serialVersionUID = 1L;
 
-	// Janela principal: usada para trocar de tela (principal.mostrar(...))
 	private TelaPrincipal principal;
-
-	// Usuário logado: só as degustações dele são consideradas
 	private Usuario usuarioLogado;
 
-	// Componentes da tela
 	private JTable tabela;
 	private DefaultTableModel modelo;
 	private JButton btnVoltar;
 	private JButton btnVerAvaliacoes;
 
-	// Cervejas na MESMA ordem das linhas da tabela (para saber qual foi escolhida)
+	// Cervejas na mesma ordem das linhas da tabela
 	private List<Cerveja> cervejas = new ArrayList<>();
 
-	/**
-	 * Construtor: monta a tela e já carrega os dados do banco.
-	 * @wbp.parser.constructor
-	 */
 	public TelaDetalhesDegustacao(TelaPrincipal principal, Usuario usuarioLogado) {
 		this.principal = principal;
 		this.usuarioLogado = usuarioLogado;
@@ -61,21 +49,17 @@ public class TelaDetalhesDegustacao extends JPanel {
 		carregarDados();
 	}
 
-	/**
-	 * Cria e organiza os componentes visuais.
-	 */
 	private void inicializarComponentes() {
-		// 1 coluna; linhas: [título] [dica] [tabela que cresce] [botões]
 		setLayout(new MigLayout("wrap 1, fill, insets 15", "[grow, fill]", "[][][grow, fill][]"));
 
-		// ----- Título e dica -----
+		// Título e dica
 		JLabel lblTitulo = new JLabel("Detalhes da Degustação");
 		lblTitulo.setFont(new Font("SansSerif", Font.BOLD, 18));
 		add(lblTitulo, "alignx center");
 
 		add(new JLabel("Dê dois cliques em uma cerveja para ver cada comentário e nota."), "alignx center");
 
-		// ----- Tabela (não editável) -----
+		// Tabela (somente leitura)
 		modelo = new DefaultTableModel(
 				new Object[] { "Cerveja", "Estilo", "Degustações", "Média das notas" }, 0) {
 			private static final long serialVersionUID = 1L;
@@ -92,7 +76,7 @@ public class TelaDetalhesDegustacao extends JPanel {
 		tabela.getColumnModel().getColumn(2).setPreferredWidth(90);
 		tabela.getColumnModel().getColumn(3).setPreferredWidth(110);
 
-		// Dois cliques em uma linha abrem as avaliações daquela cerveja
+		// Dois cliques abrem as avaliações da cerveja
 		tabela.addMouseListener(new MouseAdapter() {
 			@Override
 			public void mouseClicked(MouseEvent e) {
@@ -104,7 +88,7 @@ public class TelaDetalhesDegustacao extends JPanel {
 
 		add(new JScrollPane(tabela), "grow");
 
-		// ----- Botões -----
+		// Botões
 		JPanel pnlBotoes = new JPanel(new MigLayout("insets 0", "[][grow][]", "[]"));
 		btnVoltar = new JButton("Voltar");
 		btnVerAvaliacoes = new JButton("Ver avaliações");
@@ -116,36 +100,26 @@ public class TelaDetalhesDegustacao extends JPanel {
 		btnVerAvaliacoes.addActionListener(e -> abrirAvaliacoes());
 	}
 
-	/**
-	 * Busca as degustações do usuário e agrupa por cerveja,
-	 * de modo que cada cerveja vire uma única linha na tabela.
-	 */
+	// Busca as degustações do usuário e agrupa por cerveja (uma linha para cada)
 	private void carregarDados() {
 		modelo.setRowCount(0);
 		cervejas.clear();
 
-		if (usuarioLogado == null) {
-			JOptionPane.showMessageDialog(this, "Nenhum usuário logado.", "Aviso", JOptionPane.WARNING_MESSAGE);
-			return;
-		}
-
 		try {
 			List<Degustacao> lista = new DegustacaoDAO().listarPorUsuario(usuarioLogado.getId());
 
-			// Agrupa pelo id da cerveja. LinkedHashMap mantém a ordem
-			// (primeiro as cervejas avaliadas mais recentemente).
+			// Agrupa pelo id da cerveja (LinkedHashMap mantém a ordem)
 			Map<Integer, Cerveja> porCerveja = new LinkedHashMap<>();
-			Map<Integer, Integer> quantidade = new HashMap<>(); // quantas degustações cada cerveja tem
-			Map<Integer, Double> somaNotas = new HashMap<>();   // soma das notas (para a média)
+			Map<Integer, Integer> quantidade = new HashMap<>();
+			Map<Integer, Double> somaNotas = new HashMap<>();
 
 			for (Degustacao d : lista) {
 				int id = d.getCerveja().getId();
-				porCerveja.putIfAbsent(id, d.getCerveja()); // guarda a cerveja só na primeira vez
+				porCerveja.putIfAbsent(id, d.getCerveja());
 				quantidade.merge(id, 1, Integer::sum);
 				somaNotas.merge(id, d.getNota(), Double::sum);
 			}
 
-			// Uma linha por cerveja
 			for (Map.Entry<Integer, Cerveja> entrada : porCerveja.entrySet()) {
 				int id = entrada.getKey();
 				Cerveja c = entrada.getValue();
@@ -169,18 +143,14 @@ public class TelaDetalhesDegustacao extends JPanel {
 		}
 	}
 
-	/**
-	 * Abre a tela com os comentários e notas da cerveja selecionada.
-	 */
+	// Abre as avaliações da cerveja selecionada
 	private void abrirAvaliacoes() {
-		int linha = tabela.getSelectedRow(); // -1 = nenhuma linha selecionada
+		int linha = tabela.getSelectedRow();
 		if (linha == -1) {
 			JOptionPane.showMessageDialog(this, "Selecione uma cerveja na tabela.", "Aviso", JOptionPane.WARNING_MESSAGE);
 			return;
 		}
 
-		// A posição da linha na tabela é a mesma posição na lista de cervejas
-		Cerveja escolhida = cervejas.get(linha);
-		principal.mostrar(new TelaAvaliacoesCerveja(principal, usuarioLogado, escolhida));
+		principal.mostrar(new TelaAvaliacoesCerveja(principal, usuarioLogado, cervejas.get(linha)));
 	}
 }

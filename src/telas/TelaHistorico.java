@@ -25,6 +25,7 @@ import model.Degustacao;
 import model.Usuario;
 import net.miginfocom.swing.MigLayout;
 
+// Histórico: todas as degustações do usuário, com pesquisa pelo nome da cerveja.
 public class TelaHistorico extends JPanel {
 
 	private static final long serialVersionUID = 1L;
@@ -34,16 +35,13 @@ public class TelaHistorico extends JPanel {
 
 	private JTable tabela;
 	private DefaultTableModel modelo;
+	private TableRowSorter<DefaultTableModel> sorter;
+	private JTextField txtPesquisa;
 	private JButton btnVoltar;
 	private JButton btnAtualizar;
-	private JTextField txtPesquisa;
-	private TableRowSorter<DefaultTableModel> sorter;
 
 	private final DateTimeFormatter formatoData = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
-	/**
-	 * Create the panel.
-	 */
 	public TelaHistorico(TelaPrincipal principal, Usuario usuarioLogado) {
 		this.principal = principal;
 		this.usuarioLogado = usuarioLogado;
@@ -55,14 +53,14 @@ public class TelaHistorico extends JPanel {
 		lblTitulo.setFont(new Font("SansSerif", Font.BOLD, 18));
 		add(lblTitulo, "alignx center");
 
-		// Pesquisa por nome da cerveja
+		// Campo de pesquisa
 		JPanel pnlPesquisa = new JPanel(new MigLayout("insets 0", "[][grow, fill]", "[]"));
 		pnlPesquisa.add(new JLabel("Pesquisar cerveja:"));
 		txtPesquisa = new JTextField();
 		pnlPesquisa.add(txtPesquisa);
 		add(pnlPesquisa, "growx");
 
-		// Tabela (não editável)
+		// Tabela (somente leitura)
 		modelo = new DefaultTableModel(
 				new Object[] { "Data", "Cerveja", "Estilo", "Local", "Nota", "Comentários" }, 0) {
 			private static final long serialVersionUID = 1L;
@@ -80,10 +78,9 @@ public class TelaHistorico extends JPanel {
 		tabela.getColumnModel().getColumn(4).setPreferredWidth(50);
 		tabela.getColumnModel().getColumn(5).setPreferredWidth(200);
 
-		// Filtro da tabela: mostra só as linhas cujo nome contém o texto digitado
+		// Filtra a tabela enquanto o usuário digita
 		sorter = new TableRowSorter<>(modelo);
 		tabela.setRowSorter(sorter);
-
 		txtPesquisa.getDocument().addDocumentListener(new DocumentListener() {
 			public void insertUpdate(DocumentEvent e) { filtrar(); }
 			public void removeUpdate(DocumentEvent e) { filtrar(); }
@@ -106,23 +103,19 @@ public class TelaHistorico extends JPanel {
 		carregarDados();
 	}
 
+	// Mostra só as linhas cujo nome da cerveja contém o texto (sem diferenciar maiúsculas)
 	private void filtrar() {
 		String texto = txtPesquisa.getText().trim();
 		if (texto.isEmpty()) {
-			sorter.setRowFilter(null); // mostra tudo
+			sorter.setRowFilter(null);
 		} else {
-			// (?i) = ignora maiúsculas/minúsculas; coluna 1 = Cerveja
-			sorter.setRowFilter(RowFilter.regexFilter("(?i)" + Pattern.quote(texto), 1));
+			sorter.setRowFilter(RowFilter.regexFilter("(?i)" + Pattern.quote(texto), 1)); // coluna 1 = Cerveja
 		}
 	}
 
+	// Busca as degustações do usuário no banco e preenche a tabela
 	private void carregarDados() {
-		modelo.setRowCount(0); // limpa a tabela
-
-		if (usuarioLogado == null) {
-			JOptionPane.showMessageDialog(this, "Nenhum usuário logado.", "Aviso", JOptionPane.WARNING_MESSAGE);
-			return;
-		}
+		modelo.setRowCount(0);
 
 		try {
 			List<Degustacao> lista = new DegustacaoDAO().listarPorUsuario(usuarioLogado.getId());

@@ -22,18 +22,15 @@ import model.Degustacao;
 import model.Usuario;
 import net.miginfocom.swing.MigLayout;
 
-/**
- * Tela (JPanel) com todas as avaliações que o usuário fez de UMA cerveja:
- * data, local, nota e comentário de cada degustação.
- * Abre a partir da TelaDetalhesDegustacao.
- */
+// Mostra todas as avaliações do usuário para UMA cerveja (data, local, nota e comentário).
+// Abre a partir da TelaDetalhesDegustacao.
 public class TelaAvaliacoesCerveja extends JPanel {
 
 	private static final long serialVersionUID = 1L;
 
 	private TelaPrincipal principal;
 	private Usuario usuarioLogado;
-	private Cerveja cerveja; // cerveja cujas avaliações são mostradas
+	private Cerveja cerveja;
 
 	private JTable tabela;
 	private DefaultTableModel modelo;
@@ -41,14 +38,11 @@ public class TelaAvaliacoesCerveja extends JPanel {
 	private JTextArea txtComentarioCompleto;
 	private JButton btnVoltar;
 
-	// Degustações na MESMA ordem das linhas da tabela
+	// Degustações na mesma ordem das linhas da tabela
 	private List<Degustacao> avaliacoes = new ArrayList<>();
 
 	private final DateTimeFormatter formatoData = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
-	/**
-	 * Construtor: recebe a janela principal, o usuário logado e a cerveja escolhida.
-	 */
 	public TelaAvaliacoesCerveja(TelaPrincipal principal, Usuario usuarioLogado, Cerveja cerveja) {
 		this.principal = principal;
 		this.usuarioLogado = usuarioLogado;
@@ -57,20 +51,15 @@ public class TelaAvaliacoesCerveja extends JPanel {
 		carregarDados();
 	}
 
-	/**
-	 * Cria e organiza os componentes visuais.
-	 */
 	private void inicializarComponentes() {
-		// Linhas: [nome] [dados da cerveja] [média] [tabela que cresce]
-		//         [rótulo do comentário] [área do comentário] [botões]
 		setLayout(new MigLayout("wrap 1, fill, insets 15", "[grow, fill]", "[][][][grow, fill][][80!][]"));
 
-		// ----- Nome da cerveja -----
+		// Nome da cerveja
 		JLabel lblNome = new JLabel(cerveja.getNome());
 		lblNome.setFont(new Font("SansSerif", Font.BOLD, 18));
 		add(lblNome, "alignx center");
 
-		// ----- Dados da cerveja (campos vazios são ignorados) -----
+		// Dados da cerveja (campos vazios são ignorados)
 		StringBuilder info = new StringBuilder();
 		adicionarInfo(info, cerveja.getEstilo());
 		adicionarInfo(info, cerveja.getFabricante());
@@ -79,12 +68,12 @@ public class TelaAvaliacoesCerveja extends JPanel {
 		adicionarInfo(info, "IBU " + (int) cerveja.getIbu());
 		add(new JLabel(info.toString()), "alignx center");
 
-		// ----- Média das notas (preenchida em carregarDados) -----
+		// Média das notas (preenchida em carregarDados)
 		lblMedia = new JLabel(" ");
 		lblMedia.setFont(new Font("SansSerif", Font.BOLD, 12));
 		add(lblMedia, "alignx center");
 
-		// ----- Tabela (não editável) -----
+		// Tabela (somente leitura)
 		modelo = new DefaultTableModel(
 				new Object[] { "Data", "Local", "Nota", "Comentário" }, 0) {
 			private static final long serialVersionUID = 1L;
@@ -102,7 +91,7 @@ public class TelaAvaliacoesCerveja extends JPanel {
 		tabela.getColumnModel().getColumn(2).setPreferredWidth(50);
 		tabela.getColumnModel().getColumn(3).setPreferredWidth(250);
 
-		// Ao selecionar uma linha, mostra o comentário inteiro na área de baixo
+		// Ao selecionar uma linha, mostra o comentário inteiro embaixo
 		tabela.getSelectionModel().addListSelectionListener(e -> {
 			if (!e.getValueIsAdjusting()) {
 				mostrarComentarioSelecionado();
@@ -111,28 +100,24 @@ public class TelaAvaliacoesCerveja extends JPanel {
 
 		add(new JScrollPane(tabela), "grow");
 
-		// ----- Comentário completo da linha selecionada -----
+		// Comentário completo (somente leitura)
 		add(new JLabel("Comentário completo:"));
 		txtComentarioCompleto = new JTextArea();
-		txtComentarioCompleto.setEditable(false);   // só leitura
-		txtComentarioCompleto.setLineWrap(true);    // quebra de linha automática
+		txtComentarioCompleto.setEditable(false);
+		txtComentarioCompleto.setLineWrap(true);
 		txtComentarioCompleto.setWrapStyleWord(true);
 		add(new JScrollPane(txtComentarioCompleto), "grow");
 
-		// ----- Botão Voltar -----
+		// Botão Voltar (volta para a lista de cervejas)
 		JPanel pnlBotoes = new JPanel(new MigLayout("insets 0", "[grow]", "[]"));
 		btnVoltar = new JButton("Voltar");
 		pnlBotoes.add(btnVoltar, "cell 0 0");
 		add(pnlBotoes, "growx");
 
-		// Volta para a lista de cervejas
 		btnVoltar.addActionListener(e -> this.principal.mostrar(new TelaDetalhesDegustacao(this.principal, this.usuarioLogado)));
 	}
 
-	/**
-	 * Junta um texto na linha de informações, separando por " • ".
-	 * Ignora textos vazios.
-	 */
+	// Junta o texto na linha de informações, separado por " • " (ignora texto vazio)
 	private void adicionarInfo(StringBuilder sb, String texto) {
 		if (texto == null || texto.trim().isEmpty()) {
 			return;
@@ -143,18 +128,10 @@ public class TelaAvaliacoesCerveja extends JPanel {
 		sb.append(texto.trim());
 	}
 
-	/**
-	 * Busca no banco as degustações do usuário para esta cerveja
-	 * e preenche a tabela e a média das notas.
-	 */
+	// Busca as avaliações desta cerveja e preenche a tabela e a média
 	private void carregarDados() {
 		modelo.setRowCount(0);
 		avaliacoes.clear();
-
-		if (usuarioLogado == null) {
-			JOptionPane.showMessageDialog(this, "Nenhum usuário logado.", "Aviso", JOptionPane.WARNING_MESSAGE);
-			return;
-		}
 
 		try {
 			avaliacoes = new DegustacaoDAO().listarPorUsuarioECerveja(usuarioLogado.getId(), cerveja.getId());
@@ -170,7 +147,6 @@ public class TelaAvaliacoesCerveja extends JPanel {
 				});
 			}
 
-			// Média das notas e quantidade de avaliações
 			if (!avaliacoes.isEmpty()) {
 				lblMedia.setText(String.format("Média das notas: %.1f  (%d avaliação(ões))",
 						soma / avaliacoes.size(), avaliacoes.size()));
@@ -181,9 +157,7 @@ public class TelaAvaliacoesCerveja extends JPanel {
 		}
 	}
 
-	/**
-	 * Mostra, na área de baixo, o comentário completo da linha selecionada.
-	 */
+	// Mostra o comentário completo da linha selecionada
 	private void mostrarComentarioSelecionado() {
 		int linha = tabela.getSelectedRow();
 		if (linha == -1) {
@@ -193,6 +167,6 @@ public class TelaAvaliacoesCerveja extends JPanel {
 
 		String comentario = avaliacoes.get(linha).getComentarios();
 		txtComentarioCompleto.setText(comentario == null ? "" : comentario);
-		txtComentarioCompleto.setCaretPosition(0); // começa a mostrar do início do texto
+		txtComentarioCompleto.setCaretPosition(0);
 	}
 }

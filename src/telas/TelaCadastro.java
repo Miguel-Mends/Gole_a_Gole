@@ -1,19 +1,21 @@
 package telas;
 
-import javax.swing.JPanel;
-import net.miginfocom.swing.MigLayout;
-import javax.swing.JLabel;
 import java.awt.Font;
-import javax.swing.JTextField;
-import javax.swing.JPasswordField;
-import javax.swing.JOptionPane;
-import javax.swing.JButton;
-import java.awt.event.ActionListener;
 import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+
+import javax.swing.JButton;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JPasswordField;
+import javax.swing.JTextField;
 
 import dao.UsuarioDAO;
 import model.Usuario;
+import net.miginfocom.swing.MigLayout;
 
+// Tela de cadastro de usuário (aparece dentro da janela de login).
 public class TelaCadastro extends JPanel {
 
 	private static final long serialVersionUID = 1L;
@@ -34,13 +36,19 @@ public class TelaCadastro extends JPanel {
 	private JLabel lblJPossuiLogin;
 	private JButton btnLogarse;
 
-	// Volta para a mesma janela de login (não abre uma nova)
+	public TelaCadastro(TelaLogin telaLogin) {
+		this.telaLogin = telaLogin;
+		initComponents();
+	}
+
+	// Volta para a tela de login
 	public void acaoTelaLogin() {
 		if (telaLogin != null) {
 			telaLogin.acaoTelaLogin();
 		}
 	}
 
+	// Valida os dados e cadastra o usuário
 	public void acaoCadastrar() {
 		String nome = txtNome.getText();
 		String email = txtEmail.getText();
@@ -63,15 +71,10 @@ public class TelaCadastro extends JPanel {
 		}
 	}
 
-	public TelaCadastro(TelaLogin telaLogin) {
-		this.telaLogin = telaLogin;
-		initComponents();
-	}
-
 	private void initComponents() {
 		setLayout(new MigLayout("", "[][grow][]", "[][][][][][][][][][][]"));
 
-		this.lblTitulo = new JLabel("Gole a gole");
+		this.lblTitulo = new JLabel("Gole a Gole");
 		this.lblTitulo.setFont(new Font("Tahoma", Font.BOLD, 18));
 		add(this.lblTitulo, "cell 0 1 3 1,alignx center");
 

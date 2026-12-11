@@ -21,42 +21,36 @@ import javax.swing.SwingConstants;
 
 import dao.CervejaDAO;
 import model.Cerveja;
-import model.Usuario;
 import net.miginfocom.swing.MigLayout;
 
+// Galeria: mostra as cervejas que têm imagem (imagem + nome), 4 por linha.
 public class TelaGaleria extends JPanel {
 
 	private static final long serialVersionUID = 1L;
 
+	// Tamanho máximo da imagem em cada cartão
 	private static final int LARGURA_IMG = 140;
 	private static final int ALTURA_IMG = 140;
 
 	private TelaPrincipal principal;
-	private Usuario usuarioLogado;
 
 	private JPanel pnlCards;
 
-	/**
-	 * Create the panel.
-	 */
-	public TelaGaleria(TelaPrincipal principal, Usuario usuarioLogado) {
+	public TelaGaleria(TelaPrincipal principal) {
 		this.principal = principal;
-		this.usuarioLogado = usuarioLogado;
 
 		setLayout(new MigLayout("wrap 1, fill, insets 15", "[grow, fill]", "[][grow, fill][]"));
 
-		// Título
 		JLabel lblTitulo = new JLabel("Galeria de Cervejas");
 		lblTitulo.setFont(new Font("SansSerif", Font.BOLD, 18));
 		add(lblTitulo, "alignx center");
 
-		// Área com os cards (4 por linha) dentro de um scroll
+		// Cartões dentro de uma área com rolagem
 		pnlCards = new JPanel(new MigLayout("wrap 4, insets 5", "[grow, fill][grow, fill][grow, fill][grow, fill]"));
 		JScrollPane scroll = new JScrollPane(pnlCards);
 		scroll.getVerticalScrollBar().setUnitIncrement(16);
 		add(scroll, "grow");
 
-		// Botão Voltar
 		JButton btnVoltar = new JButton("Voltar");
 		btnVoltar.addActionListener(e -> this.principal.mostrar(new padrao()));
 		add(btnVoltar, "alignx left");
@@ -64,18 +58,18 @@ public class TelaGaleria extends JPanel {
 		carregarCervejas();
 	}
 
+	// Busca as cervejas e cria um cartão para cada uma que tem imagem
 	private void carregarCervejas() {
 		pnlCards.removeAll();
 
 		try {
 			List<Cerveja> cervejas = new CervejaDAO().listarTodas();
-
 			int exibidas = 0;
 
 			for (Cerveja c : cervejas) {
-				ImageIcon icone = carregarImagem(c.getCaminho_imagem(), LARGURA_IMG, ALTURA_IMG);
+				ImageIcon icone = carregarImagem(c.getCaminho_imagem());
 
-				// cerveja sem imagem é ignorada
+				// Sem imagem: ignora a cerveja
 				if (icone == null) {
 					continue;
 				}
@@ -96,15 +90,14 @@ public class TelaGaleria extends JPanel {
 		pnlCards.repaint();
 	}
 
-	// Monta o "cartão" de uma cerveja: imagem em cima, nome embaixo
+	// Cartão da cerveja: imagem em cima, nome embaixo
 	private JPanel criarCard(Cerveja c, ImageIcon icone) {
 		JPanel card = new JPanel(new MigLayout("wrap 1, insets 8", "[grow, center]"));
 		card.setBorder(BorderFactory.createLineBorder(Color.LIGHT_GRAY));
 		card.setToolTipText(c.getEstilo() + " - " + c.getFabricante());
 
-		JLabel lblImagem = new JLabel();
+		JLabel lblImagem = new JLabel(icone);
 		lblImagem.setHorizontalAlignment(SwingConstants.CENTER);
-		lblImagem.setIcon(icone);
 		card.add(lblImagem, "w " + LARGURA_IMG + "!, h " + ALTURA_IMG + "!");
 
 		JLabel lblNome = new JLabel(c.getNome(), SwingConstants.CENTER);
@@ -114,11 +107,9 @@ public class TelaGaleria extends JPanel {
 		return card;
 	}
 
-	/**
-	 * Lê a imagem do caminho salvo no banco e reduz para caber em largura x altura,
-	 * mantendo a proporção. Retorna null se não conseguir carregar.
-	 */
-	private ImageIcon carregarImagem(String caminho, int largura, int altura) {
+	// Lê a imagem do caminho e reduz para caber no cartão, sem distorcer.
+	// Retorna null se o caminho estiver vazio, o arquivo não existir ou não for imagem.
+	private ImageIcon carregarImagem(String caminho) {
 		if (caminho == null || caminho.trim().isEmpty()) {
 			return null;
 		}
@@ -131,19 +122,17 @@ public class TelaGaleria extends JPanel {
 
 			BufferedImage original = ImageIO.read(arquivo);
 			if (original == null) {
-				return null; // arquivo não é uma imagem válida
+				return null;
 			}
 
-			// calcula a escala para caber no espaço sem distorcer
-			double escala = Math.min((double) largura / original.getWidth(), (double) altura / original.getHeight());
-			int novaLargura = Math.max(1, (int) (original.getWidth() * escala));
-			int novaAltura = Math.max(1, (int) (original.getHeight() * escala));
+			double escala = Math.min((double) LARGURA_IMG / original.getWidth(),
+					(double) ALTURA_IMG / original.getHeight());
+			int largura = Math.max(1, (int) (original.getWidth() * escala));
+			int altura = Math.max(1, (int) (original.getHeight() * escala));
 
-			Image redimensionada = original.getScaledInstance(novaLargura, novaAltura, Image.SCALE_SMOOTH);
-			return new ImageIcon(redimensionada);
+			return new ImageIcon(original.getScaledInstance(largura, altura, Image.SCALE_SMOOTH));
 		} catch (IOException e) {
 			return null;
 		}
 	}
-
 }

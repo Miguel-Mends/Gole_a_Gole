@@ -1,23 +1,24 @@
 package telas;
 
-import java.awt.EventQueue;
-
-import javax.swing.JFrame;
-import javax.swing.JPanel;
-import javax.swing.border.EmptyBorder;
-import net.miginfocom.swing.MigLayout;
-import javax.swing.JLabel;
 import java.awt.Font;
-import javax.swing.JTextField;
-import javax.swing.JPasswordField;
-import javax.swing.JOptionPane;
-import javax.swing.JButton;
-import java.awt.event.ActionListener;
+import java.awt.Toolkit;
 import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+
+import javax.swing.JButton;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JPasswordField;
+import javax.swing.JTextField;
+import javax.swing.border.EmptyBorder;
 
 import dao.UsuarioDAO;
 import model.Usuario;
+import net.miginfocom.swing.MigLayout;
 
+// Janela de login. Se o login der certo, abre a TelaPrincipal.
 public class TelaLogin extends JFrame {
 
 	private static final long serialVersionUID = 1L;
@@ -32,28 +33,18 @@ public class TelaLogin extends JFrame {
 	private JButton btnCadastrarse;
 	private JLabel lblNoPossuiLogin;
 
-	/**
-	 * Launch the application.
-	 */
-	public static void main(String[] args) {
-		EventQueue.invokeLater(new Runnable() {
-			public void run() {
-				try {
-					TelaLogin frame = new TelaLogin();
-					frame.setVisible(true);
-				} catch (Exception e) {
-					e.printStackTrace();
-				}
-			}
-		});
+	public TelaLogin() {
+		initComponents();
 	}
 
+	// Mostra a tela de cadastro dentro desta mesma janela
 	public void acaoTelaCadastro() {
 		setContentPane(new TelaCadastro(this));
 		revalidate();
 		repaint();
 	}
 
+	// Volta para a tela de login
 	public void acaoTelaLogin() {
 		txtEmail.setText("");
 		txtSenha.setText("");
@@ -62,13 +53,13 @@ public class TelaLogin extends JFrame {
 		repaint();
 	}
 
+	// Confere email e senha; se estiverem certos, abre a janela principal
 	public void acaoEntrar() {
 		String email = txtEmail.getText();
 		String senha = new String(txtSenha.getPassword());
 
 		try {
-			UsuarioDAO dao = new UsuarioDAO();
-			Usuario usuario = dao.autenticar(email, senha);
+			Usuario usuario = new UsuarioDAO().autenticar(email, senha);
 
 			if (usuario == null) {
 				JOptionPane.showMessageDialog(this, "Email ou senha incorretos.");
@@ -82,13 +73,9 @@ public class TelaLogin extends JFrame {
 		}
 	}
 
-	public TelaLogin() {
-
-		initComponents();
-	}
-
 	private void initComponents() {
 		setTitle("Gole a Gole");
+		setIconImage(Toolkit.getDefaultToolkit().getImage("img/icone.png"));
 		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 		setBounds(100, 100, 450, 300);
 		setLocationRelativeTo(null);
@@ -97,7 +84,7 @@ public class TelaLogin extends JFrame {
 		setContentPane(this.contentPane);
 		this.contentPane.setLayout(new MigLayout("", "[][][grow][][grow]", "[][][][][][][][][][]"));
 
-		this.lblTitulo = new JLabel("Gole a gole");
+		this.lblTitulo = new JLabel("Gole a Gole");
 		this.lblTitulo.setFont(new Font("Tahoma", Font.BOLD, 18));
 		this.contentPane.add(this.lblTitulo, "cell 0 1 5 1,alignx center");
 
@@ -128,7 +115,7 @@ public class TelaLogin extends JFrame {
 			}
 		});
 		this.contentPane.add(this.btnEntrar, "cell 1 6 2 1,growx");
-		getRootPane().setDefaultButton(this.btnEntrar);
+		getRootPane().setDefaultButton(this.btnEntrar); // Enter aciona o botão Entrar
 
 		this.lblNoPossuiLogin = new JLabel("Não possui login ainda?");
 		this.lblNoPossuiLogin.setFont(new Font("Tahoma", Font.PLAIN, 12));
@@ -142,5 +129,4 @@ public class TelaLogin extends JFrame {
 		});
 		this.contentPane.add(this.btnCadastrarse, "cell 1 8 2 1,growx");
 	}
-
 }
