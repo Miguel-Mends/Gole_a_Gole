@@ -58,8 +58,8 @@ public class TelaPrincipal extends JFrame {
  
 		// --- Menu "Cervejas" ---
 		JMenu menuConsultar = new JMenu("Cervejas");
-		JMenuItem itemConsultarVeiculos = new JMenuItem("Galeria de Cervejas"); // ainda sem ação
-		menuConsultar.add(itemConsultarVeiculos);
+		JMenuItem itemGaleriaCerveja = new JMenuItem("Galeria de Cervejas"); // ainda sem ação
+		menuConsultar.add(itemGaleriaCerveja);
  
 		menuBar.add(menuCadastros);
 		menuBar.add(menuConsultar);
@@ -81,6 +81,7 @@ public class TelaPrincipal extends JFrame {
 		itemCadastrar.addActionListener(e -> mostrar(new TelaCadastroDegustacao(this, this.usuarioLogado)));
 		mntmNewMenuItem.addActionListener(e -> mostrar(new TelaDetalhesDegustacao(this, this.usuarioLogado)));
 		itemExclusao.addActionListener(e -> mostrar(new TelaExclusaoDegustacao(this, this.usuarioLogado)));
+		itemGaleriaCerveja.addActionListener(e -> mostrar(new TelaGaleria(this, this.usuarioLogado)));
 		itemSair.addActionListener(e -> System.exit(0)); // encerra o programa
  
 		// TODO: Galeria e Estatísticas ainda sem tela
