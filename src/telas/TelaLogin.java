@@ -18,7 +18,6 @@ import dao.UsuarioDAO;
 import model.Usuario;
 import net.miginfocom.swing.MigLayout;
 
-// Janela de login. Se o login der certo, abre a TelaPrincipal.
 public class TelaLogin extends JFrame {
 
 	private static final long serialVersionUID = 1L;
@@ -37,23 +36,17 @@ public class TelaLogin extends JFrame {
 		initComponents();
 	}
 
-	// Mostra a tela de cadastro dentro desta mesma janela
 	public void acaoTelaCadastro() {
 		setContentPane(new TelaCadastro(this));
-		revalidate();
-		repaint();
 	}
 
-	// Volta para a tela de login
 	public void acaoTelaLogin() {
 		txtEmail.setText("");
 		txtSenha.setText("");
 		setContentPane(this.contentPane);
-		revalidate();
-		repaint();
 	}
 
-	// Confere email e senha; se estiverem certos, abre a janela principal
+	// Confere email e senha
 	public void acaoEntrar() {
 		String email = txtEmail.getText();
 		String senha = new String(txtSenha.getPassword());
@@ -115,7 +108,6 @@ public class TelaLogin extends JFrame {
 			}
 		});
 		this.contentPane.add(this.btnEntrar, "cell 1 6 2 1,growx");
-		getRootPane().setDefaultButton(this.btnEntrar); // Enter aciona o botão Entrar
 
 		this.lblNoPossuiLogin = new JLabel("Não possui login ainda?");
 		this.lblNoPossuiLogin.setFont(new Font("Tahoma", Font.PLAIN, 12));

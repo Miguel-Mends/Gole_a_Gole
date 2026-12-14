@@ -1,10 +1,10 @@
+
 package telas;
 
 import java.awt.Font;
 import java.sql.SQLException;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
-import java.util.regex.Pattern;
 
 import javax.swing.JButton;
 import javax.swing.JLabel;
@@ -15,8 +15,6 @@ import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
 import javax.swing.RowFilter;
-import javax.swing.event.DocumentEvent;
-import javax.swing.event.DocumentListener;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableRowSorter;
 
@@ -25,7 +23,6 @@ import model.Degustacao;
 import model.Usuario;
 import net.miginfocom.swing.MigLayout;
 
-// Histórico: todas as degustações do usuário, com pesquisa pelo nome da cerveja.
 public class TelaHistorico extends JPanel {
 
 	private static final long serialVersionUID = 1L;
@@ -39,6 +36,7 @@ public class TelaHistorico extends JPanel {
 	private JTextField txtPesquisa;
 	private JButton btnVoltar;
 	private JButton btnAtualizar;
+	private JButton btnFiltrar;
 
 	private final DateTimeFormatter formatoData = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
@@ -48,19 +46,19 @@ public class TelaHistorico extends JPanel {
 
 		setLayout(new MigLayout("wrap 1, fill, insets 15", "[grow, fill]", "[][][grow, fill][]"));
 
-		// Título
 		JLabel lblTitulo = new JLabel("Histórico de Degustações");
 		lblTitulo.setFont(new Font("SansSerif", Font.BOLD, 18));
 		add(lblTitulo, "alignx center");
 
-		// Campo de pesquisa
-		JPanel pnlPesquisa = new JPanel(new MigLayout("insets 0", "[][grow, fill]", "[]"));
+		JPanel pnlPesquisa = new JPanel(new MigLayout("insets 0", "[][grow, fill][]", "[]"));
 		pnlPesquisa.add(new JLabel("Pesquisar cerveja:"));
 		txtPesquisa = new JTextField();
 		pnlPesquisa.add(txtPesquisa);
-		add(pnlPesquisa, "growx");
 
-		// Tabela (somente leitura)
+		btnFiltrar = new JButton("Filtrar");
+		pnlPesquisa.add(btnFiltrar);
+
+		add(pnlPesquisa, "growx");
 		modelo = new DefaultTableModel(
 				new Object[] { "Data", "Cerveja", "Estilo", "Local", "Nota", "Comentários" }, 0) {
 			private static final long serialVersionUID = 1L;
@@ -78,18 +76,11 @@ public class TelaHistorico extends JPanel {
 		tabela.getColumnModel().getColumn(4).setPreferredWidth(50);
 		tabela.getColumnModel().getColumn(5).setPreferredWidth(200);
 
-		// Filtra a tabela enquanto o usuário digita
 		sorter = new TableRowSorter<>(modelo);
 		tabela.setRowSorter(sorter);
-		txtPesquisa.getDocument().addDocumentListener(new DocumentListener() {
-			public void insertUpdate(DocumentEvent e) { filtrar(); }
-			public void removeUpdate(DocumentEvent e) { filtrar(); }
-			public void changedUpdate(DocumentEvent e) { filtrar(); }
-		});
 
 		add(new JScrollPane(tabela), "grow");
 
-		// Botões
 		JPanel pnlBotoes = new JPanel(new MigLayout("insets 0", "[][grow][]", "[]"));
 		btnVoltar = new JButton("Voltar");
 		btnAtualizar = new JButton("Atualizar");
@@ -99,17 +90,19 @@ public class TelaHistorico extends JPanel {
 
 		btnVoltar.addActionListener(e -> this.principal.mostrar(new padrao()));
 		btnAtualizar.addActionListener(e -> carregarDados());
+		btnFiltrar.addActionListener(e -> filtrar());
 
 		carregarDados();
 	}
 
-	// Mostra só as linhas cujo nome da cerveja contém o texto (sem diferenciar maiúsculas)
+	// Mostra só as linhas cujo nome da cerveja contém o texto
 	private void filtrar() {
 		String texto = txtPesquisa.getText().trim();
+
 		if (texto.isEmpty()) {
 			sorter.setRowFilter(null);
 		} else {
-			sorter.setRowFilter(RowFilter.regexFilter("(?i)" + Pattern.quote(texto), 1)); // coluna 1 = Cerveja
+			sorter.setRowFilter(RowFilter.regexFilter("(?i)" + texto, 1));
 		}
 	}
 
