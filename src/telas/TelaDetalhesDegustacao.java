@@ -108,29 +108,30 @@ public class TelaDetalhesDegustacao extends JPanel {
 		try {
 			List<Degustacao> lista = new DegustacaoDAO().listarPorUsuario(usuarioLogado.getId());
 
-			// Agrupa pelo id da cerveja (LinkedHashMap mantém a ordem)
-			Map<Integer, Cerveja> porCerveja = new LinkedHashMap<>();
-			Map<Integer, Integer> quantidade = new HashMap<>();
-			Map<Integer, Double> somaNotas = new HashMap<>();
-
+			// Monta a lista de cervejas sem repetir
 			for (Degustacao d : lista) {
-				int id = d.getCerveja().getId();
-				porCerveja.putIfAbsent(id, d.getCerveja());
-				quantidade.merge(id, 1, Integer::sum);
-				somaNotas.merge(id, d.getNota(), Double::sum);
+				if (!jaEstaNaLista(d.getCerveja())) {
+					cervejas.add(d.getCerveja());
+				}
 			}
 
-			for (Map.Entry<Integer, Cerveja> entrada : porCerveja.entrySet()) {
-				int id = entrada.getKey();
-				Cerveja c = entrada.getValue();
-				double media = somaNotas.get(id) / quantidade.get(id);
+			// Uma linha da tabela para cada cerveja
+			for (Cerveja c : cervejas) {
+				int quantidade = 0;
+				double soma = 0;
 
-				cervejas.add(c);
+				for (Degustacao d : lista) {
+					if (d.getCerveja().getId() == c.getId()) {
+						quantidade++;
+						soma += d.getNota();
+					}
+				}
+
 				modelo.addRow(new Object[] {
 						c.getNome(),
 						c.getEstilo(),
-						quantidade.get(id),
-						String.format("%.1f", media)
+						quantidade,
+						String.format("%.1f", soma / quantidade)
 				});
 			}
 
@@ -141,6 +142,16 @@ public class TelaDetalhesDegustacao extends JPanel {
 			JOptionPane.showMessageDialog(this, "Erro ao carregar as degustações:\n" + ex.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
 			ex.printStackTrace();
 		}
+	}
+
+	// Diz se a cerveja (pelo id) já está na lista "cervejas"
+	private boolean jaEstaNaLista(Cerveja c) {
+		for (Cerveja existente : cervejas) {
+			if (existente.getId() == c.getId()) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	// Abre as avaliações da cerveja selecionada
