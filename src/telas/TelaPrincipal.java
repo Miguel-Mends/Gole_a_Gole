@@ -84,27 +84,9 @@ public class TelaPrincipal extends JFrame {
         itemDetalhes.addActionListener(e -> mostrar(new TelaDetalhesDegustacao(this, this.usuarioLogado)));
         itemGaleria.addActionListener(e -> mostrar(new TelaGaleria(this)));
         itemHistorico.addActionListener(e -> mostrar(new TelaHistorico(this, this.usuarioLogado)));
-        ItemEstatisticas.addActionListener(e -> {
-            JOptionPane.showMessageDialog(this, "Estatisticas clicado");
-            try {
-
-                TelaEstatisticas tela = new TelaEstatisticas(this, this.usuarioLogado);
-
-                mostrar(tela);
-
-                JOptionPane.showMessageDialog(this, "Tela de Estatísticas aberta!");
-
-            } catch (Exception ex) {
-
-                JOptionPane.showMessageDialog(
-                    this,
-                    "Erro: " + ex.getMessage()
-                );
-
-                ex.printStackTrace();
-            }
-        });
+        ItemEstatisticas.addActionListener(e -> mostrar(new TelaEstatisticas(this, this.usuarioLogado)));
         itemSair.addActionListener(e -> System.exit(0));
+        
         // Tela inicial
         mostrar(new padrao());
 
